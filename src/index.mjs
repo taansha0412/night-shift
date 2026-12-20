@@ -7,6 +7,7 @@ import { mergePullRequest } from "./github.mjs";
 import { createOmegaAgents, createTirionAdapter, fetchMainQualityGate, fetchOpenIssues, fetchPullRequestGate, resolveExecutable } from "./integrations.mjs";
 import { createPrFixAdapter } from "./pr.mjs";
 import { createRunLogger } from "./persistence.mjs";
+import { writeMorningReport } from "./report.mjs";
 import { parseAllowedRules } from "./safety.mjs";
 import { runWatch } from "./watch.mjs";
 import { runNightCrew } from "./workflow.mjs";
@@ -104,9 +105,19 @@ async function prepare({ env, deps }) {
   return { config, adapters: buildAdapters(config, env, deps, agents) };
 }
 
+/** The report is a convenience: it must never be able to break a run. */
+async function refreshMorningReport(runsDir) {
+  try {
+    await writeMorningReport(runsDir);
+  } catch (error) {
+    console.error(`Morning report could not be written: ${error.message}`);
+  }
+}
+
 export async function run({ now = new Date(), env = process.env, deps = {}, signal } = {}) {
   const { config, adapters } = await prepare({ env, deps });
   const result = await runNightCrew({ config, runId: now.toISOString().replaceAll(":", "-"), adapters, signal });
+  await refreshMorningReport(config.runsDir);
   console.log(result.stopped ? "Stopped gracefully; progress is saved." : `Handover: ${result.state.reportPath ?? "pending"}`);
   return result;
 }
@@ -115,11 +126,17 @@ export async function runWatchSession({ env = process.env, deps = {}, signal, sl
   const { config, adapters } = await prepare({ env, deps });
   const sessionId = `session-${new Date().toISOString().replaceAll(":", "-")}`;
   const log = createRunLogger(resolve(config.runsDir, sessionId));
-  return runWatch({
+  const outcome = await runWatch({
     log, signal, sleep,
     intervalMs: config.watchIntervalMs, heartbeatMs: config.heartbeatMs, maxRuntimeMs: config.maxRuntimeMs,
-    runCycle: () => runNightCrew({ config, runId: new Date().toISOString().replaceAll(":", "-"), adapters, signal })
+    runCycle: async () => {
+      const result = await runNightCrew({ config, runId: new Date().toISOString().replaceAll(":", "-"), adapters, signal });
+      await refreshMorningReport(config.runsDir); // up to date even if the process is killed later
+      return result;
+    }
   });
+  await refreshMorningReport(config.runsDir); // final report includes the watch-stopped line
+  return outcome;
 }
 
 export async function main(argv = process.argv.slice(2), env = process.env) {
