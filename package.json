@@ -1,23 +1,42 @@
-{
-  "name": "tech-debt-night-crew",
-  "version": "1.0.0",
-  "description": "Crash-safe Omega agent team for nightly SonarQube triage",
-  "private": true,
-  "type": "module",
-  "engines": {
-    "node": ">=22.18.0"
-  },
-  "scripts": {
-    "start": "node --env-file-if-exists=.env src/index.mjs",
-    "test": "node test/workflow.test.mjs",
-    "sonar": "sonar-scanner"
-  },
-  "keywords": ["omega", "sonarqube", "agent"],
-  "author": "",
-  "license": "UNLICENSED",
-  "dependencies": {
-    "@future-agi/omega-core": "^1.5.0",
-    "@future-agi/omega-memory": "^1.5.0",
-    "@future-agi/omega-sdk": "^1.5.0"
-  }
-}
+# Local configuration only; never commit real credentials from this file.
+SONARQUBE_URL=https://sonarcloud.io
+SONARQUBE_PROJECT_KEY=your-org_your-repo
+SONARQUBE_TOKEN=
+OMEGA_MODEL=openai:gpt-4o-mini
+OPENAI_API_KEY=
+
+# Keep false until the Tirion command and workspace are verified.
+# Set to true for the real hackathon run / demo.
+TIRION_ENABLED=false
+TIRION_BIN=tirion
+TIRION_WORKDIR=.
+# Extra variable NAMES Tirion may inherit (comma separated). Tirion never sees
+# SONARQUBE_TOKEN / SONAR_TOKEN, and only gets PATH/HOME-style basics plus TIRION_* vars.
+TIRION_PASS_ENV=
+
+# PR-gated mode (default when TIRION_ENABLED=true): every Tirion change becomes a PR that SonarQube must pass.
+# TIRION_WORKDIR must be a git clone whose remote points at the GitHub repo analysed by SONARQUBE_PROJECT_KEY.
+GITHUB_TOKEN=
+# GITHUB_REPOSITORY=owner/repo      # optional; derived from the git remote
+GIT_REMOTE=origin
+BASE_BRANCH=main
+GIT_COMMIT_NAME=
+GIT_COMMIT_EMAIL=
+SONAR_PR_WAIT_MINUTES=20
+SONAR_POLL_SECONDS=30
+# Merge automatically ONLY after the SonarQube PR gate is OK (pinned to the analysed commit). Default: a human merges.
+AUTO_MERGE=false
+# Set to false for local mode: nothing is pushed and SonarQube does not analyse the change.
+PR_GATING=true
+
+RUNS_DIR=runs
+STATE_DIR=.omega-state
+
+# Optional: override the strict rule allowlist (comma separated rule keys).
+# ALLOWED_RULES=javascript:S1128,javascript:S1481
+
+# Watch mode (npm run watch)
+WATCH_INTERVAL_MINUTES=30
+HEARTBEAT_SECONDS=60
+# 0 = run until stopped; set e.g. 7 for a bounded 7-hour run
+MAX_RUNTIME_HOURS=0
