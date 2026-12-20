@@ -1,0 +1,8 @@
+node_modules/
+.env
+.omega-state/
+coverage/
+lcov.info
+.scannerwork/
+# NOTE: runs/ is intentionally NOT ignored. The hackathon requires the
+# run/handover logs to be saved in runs/ (and committed as evidence).
