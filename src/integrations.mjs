@@ -10,7 +10,7 @@ import { agentText, createAgentSpecs, parseAgentJson } from "./safety.mjs";
 
 const execFileAsync = promisify(execFile);
 
-export function createOmegaAgents({ modelName = process.env.OMEGA_MODEL ?? "openai:gpt-4o-mini", provider, run = runAgent } = {}) {
+export function createOmegaAgents({ modelName = process.env.OMEGA_MODEL ?? "gemini:gemini-2.5-flash", provider, run = runAgent } = {}) {
   const resolvedProvider = provider ?? createProviderFromModel(modelName);
   const agents = createAgentSpecs(modelName);
   return {
