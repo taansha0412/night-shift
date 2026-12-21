@@ -28,7 +28,16 @@ export function createOmegaAgents({ modelName = process.env.OMEGA_MODEL ?? "gemi
 
 async function readJson(response, what) {
   const text = await response.text();
-  if (!response.ok) throw new Error(`${what} failed (${response.status})`);
+  if (!response.ok) {
+    let reason = "";
+    try {
+      const data = JSON.parse(text);
+      reason = data?.errors?.[0]?.msg ?? data?.message ?? "";
+    } catch {
+      // non-JSON error body: ignore
+    }
+    throw new Error(`${what} failed (${response.status})${reason ? `: ${String(reason).slice(0, 200)}` : ""}`);
+  }
   try {
     return text ? JSON.parse(text) : {};
   } catch {
@@ -42,13 +51,13 @@ function sonarHeaders(token) {
   return headers;
 }
 
-export async function fetchOpenIssues({ baseUrl, projectKey, token, branch = "main", fetchImpl = fetch }) {
+export async function fetchOpenIssues({ baseUrl, projectKey, token, branch, fetchImpl = fetch }) {
   const issues = [];
   const pageSize = 100;
   for (let page = 1; page * pageSize <= 10000; page += 1) {
     const url = new URL("/api/issues/search", baseUrl);
     url.searchParams.set("componentKeys", projectKey);
-    url.searchParams.set("branch", branch);
+    if (branch) url.searchParams.set("branch", branch);
     url.searchParams.set("statuses", "OPEN,CONFIRMED,REOPENED");
     url.searchParams.set("ps", String(pageSize));
     url.searchParams.set("p", String(page));
@@ -60,10 +69,10 @@ export async function fetchOpenIssues({ baseUrl, projectKey, token, branch = "ma
   return issues;
 }
 
-export async function fetchMainQualityGate({ baseUrl, projectKey, token, fetchImpl = fetch }) {
+export async function fetchMainQualityGate({ baseUrl, projectKey, token, branch, fetchImpl = fetch }) {
   const url = new URL("/api/qualitygates/project_status", baseUrl);
   url.searchParams.set("projectKey", projectKey);
-  url.searchParams.set("branch", "main");
+  if (branch) url.searchParams.set("branch", branch);
   const body = await readJson(await fetchImpl(url, { headers: sonarHeaders(token) }), "SonarQube main quality-gate check");
   return body.projectStatus;
 }
