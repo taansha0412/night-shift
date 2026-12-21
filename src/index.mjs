@@ -7,11 +7,12 @@ import { mergePullRequest } from "./github.mjs";
 import { createOmegaAgents, createTirionAdapter, fetchMainQualityGate, fetchOpenIssues, fetchPullRequestGate, resolveExecutable } from "./integrations.mjs";
 import { createPrFixAdapter } from "./pr.mjs";
 import { createRunLogger } from "./persistence.mjs";
+import { writeMorningReport } from "./report.mjs";
 import { parseAllowedRules } from "./safety.mjs";
 import { runWatch } from "./watch.mjs";
 import { runNightCrew } from "./workflow.mjs";
 
-const PROVIDER_KEYS = { openai: "OPENAI_API_KEY", anthropic: "ANTHROPIC_API_KEY" };
+const PROVIDER_KEYS = { openai: "OPENAI_API_KEY", anthropic: "ANTHROPIC_API_KEY", gemini: "GEMINI_API_KEY", google: "GEMINI_API_KEY" };
 
 function positiveNumber(value, fallback, name) {
   if (value === undefined || value === "") return fallback;
@@ -28,9 +29,10 @@ export function configuration(env = process.env) {
     sonarUrl: (env.SONARQUBE_URL ?? "https://sonarcloud.io").replace(/\/$/, ""),
     projectKey,
     sonarToken: env.SONARQUBE_TOKEN,
+    sonarBranch: env.SONARQUBE_BRANCH || undefined,
     tirionEnabled: env.TIRION_ENABLED === "true",
     tirionBin: env.TIRION_BIN ?? "tirion",
-    modelName: env.OMEGA_MODEL ?? "openai:gpt-4o-mini",
+    modelName: env.OMEGA_MODEL ?? "gemini:gemini-2.5-flash",
     allowedRules: parseAllowedRules(env.ALLOWED_RULES),
     runsDir: resolve(env.RUNS_DIR ?? "runs"),
     stateDir: resolve(env.STATE_DIR ?? ".omega-state"),
@@ -81,13 +83,13 @@ function buildAdapters(config, env, deps, agents) {
   const applyViaTirion = config.prGating ? createPrFixAdapter({ config: { ...config, projectKey: config.projectKey }, env, tirion }) : tirion;
   const sonar = { baseUrl: config.sonarUrl, projectKey: config.projectKey, token: config.sonarToken };
   return {
-    fetchIssues: () => (deps.fetchIssues ?? fetchOpenIssues)({ baseUrl: config.sonarUrl, projectKey: config.projectKey, token: config.sonarToken }),
+    fetchIssues: () => (deps.fetchIssues ?? fetchOpenIssues)({ baseUrl: config.sonarUrl, projectKey: config.projectKey, token: config.sonarToken, branch: config.sonarBranch }),
     triage: (issue) => agents.triage(issue),
     applyFix: (issue, options) => {
       if (!config.tirionEnabled) throw new TirionDisabledError();
       return (deps.applyFix ?? applyViaTirion)(issue, options);
     },
-    qualityGate: () => (deps.qualityGate ?? fetchMainQualityGate)({ baseUrl: config.sonarUrl, projectKey: config.projectKey, token: config.sonarToken }),
+    qualityGate: () => (deps.qualityGate ?? fetchMainQualityGate)({ baseUrl: config.sonarUrl, projectKey: config.projectKey, token: config.sonarToken, branch: config.sonarBranch }),
     prGateStatus: (pr) => (deps.prGateStatus ?? fetchPullRequestGate)({ ...sonar, pullRequest: pr.number, headSha: pr.headSha }),
     mergePr: config.autoMerge ? (pr) => (deps.mergePr ?? mergePullRequest)({ repo: pr.repo, token: config.githubToken, number: pr.number, sha: pr.headSha, apiUrl: config.githubApiUrl }) : undefined,
     sleep: deps.sleep,
@@ -104,9 +106,19 @@ async function prepare({ env, deps }) {
   return { config, adapters: buildAdapters(config, env, deps, agents) };
 }
 
+/** The report is a convenience: it must never be able to break a run. */
+async function refreshMorningReport(runsDir) {
+  try {
+    await writeMorningReport(runsDir);
+  } catch (error) {
+    console.error(`Morning report could not be written: ${error.message}`);
+  }
+}
+
 export async function run({ now = new Date(), env = process.env, deps = {}, signal } = {}) {
   const { config, adapters } = await prepare({ env, deps });
   const result = await runNightCrew({ config, runId: now.toISOString().replaceAll(":", "-"), adapters, signal });
+  await refreshMorningReport(config.runsDir);
   console.log(result.stopped ? "Stopped gracefully; progress is saved." : `Handover: ${result.state.reportPath ?? "pending"}`);
   return result;
 }
@@ -115,11 +127,17 @@ export async function runWatchSession({ env = process.env, deps = {}, signal, sl
   const { config, adapters } = await prepare({ env, deps });
   const sessionId = `session-${new Date().toISOString().replaceAll(":", "-")}`;
   const log = createRunLogger(resolve(config.runsDir, sessionId));
-  return runWatch({
+  const outcome = await runWatch({
     log, signal, sleep,
     intervalMs: config.watchIntervalMs, heartbeatMs: config.heartbeatMs, maxRuntimeMs: config.maxRuntimeMs,
-    runCycle: () => runNightCrew({ config, runId: new Date().toISOString().replaceAll(":", "-"), adapters, signal })
+    runCycle: async () => {
+      const result = await runNightCrew({ config, runId: new Date().toISOString().replaceAll(":", "-"), adapters, signal });
+      await refreshMorningReport(config.runsDir); // up to date even if the process is killed later
+      return result;
+    }
   });
+  await refreshMorningReport(config.runsDir); // final report includes the watch-stopped line
+  return outcome;
 }
 
 export async function main(argv = process.argv.slice(2), env = process.env) {

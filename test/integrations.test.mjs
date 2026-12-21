@@ -12,7 +12,7 @@ import { tempRoot } from "./helpers.mjs";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
 
-test("issue search paginates, targets main and checks status before parsing", async () => {
+test("issue search paginates, omits branch by default and checks status before parsing", async () => {
   const urls = [];
   const issues = await fetchOpenIssues({
     baseUrl: "https://sonarcloud.io", projectKey: "k", token: "t",
@@ -24,17 +24,20 @@ test("issue search paginates, targets main and checks status before parsing", as
     }
   });
   assert.equal(issues.length, 101);
-  assert.equal(urls[0].searchParams.get("branch"), "main");
+  assert.equal(urls[0].searchParams.get("branch"), null);
+  await fetchOpenIssues({ baseUrl: "https://sonarcloud.io", projectKey: "k", branch: "dev", fetchImpl: async (url) => { assert.equal(url.searchParams.get("branch"), "dev"); return json({ total: 0, issues: [] }); } });
   await assert.rejects(fetchOpenIssues({ baseUrl: "https://x", projectKey: "k", fetchImpl: async () => new Response("<html>", { status: 502 }) }), /failed \(502\)/);
   await assert.rejects(fetchOpenIssues({ baseUrl: "https://x", projectKey: "k", fetchImpl: async () => new Response("<html>", { status: 200 }) }), /invalid JSON/);
   await assert.rejects(fetchOpenIssues({ baseUrl: "https://x", projectKey: "k", fetchImpl: async () => json({ issues: "nope" }) }), /invalid issue list/);
 });
 
-test("quality gate is read for branch main", async () => {
+test("quality gate omits branch by default and passes it when configured", async () => {
   let seen;
   const status = await fetchMainQualityGate({ baseUrl: "https://sonarcloud.io", projectKey: "k", fetchImpl: async (url, init) => { seen = url; assert.equal(init.headers.authorization, undefined); return json({ projectStatus: { status: "OK" } }); } });
   assert.equal(status.status, "OK");
-  assert.equal(seen.searchParams.get("branch"), "main");
+  assert.equal(seen.searchParams.get("branch"), null);
+  await fetchMainQualityGate({ baseUrl: "https://sonarcloud.io", projectKey: "k", branch: "dev", fetchImpl: async (url) => { seen = url; return json({ projectStatus: { status: "OK" } }); } });
+  assert.equal(seen.searchParams.get("branch"), "dev");
   assert.equal(seen.searchParams.get("projectKey"), "k");
 });
 

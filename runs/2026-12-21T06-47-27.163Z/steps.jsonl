@@ -1,0 +1,15 @@
+{"timestamp":"2026-12-21T06:47:27.237Z","step":"run-started","runId":"2026-12-21T06-47-27.163Z","resumed":false}
+{"timestamp":"2026-12-21T06:47:27.240Z","step":"issue-fetch-started","projectKey":"taansha0412_taansha1"}
+{"timestamp":"2026-12-21T07:10:34.617Z","step":"run-resumed","runId":"2026-12-21T06-47-27.163Z","phase":"fetching","issueCursor":0}
+{"timestamp":"2026-12-21T07:10:34.620Z","step":"issue-fetch-started","projectKey":"taansha0412_taansha1"}
+{"timestamp":"2026-12-21T07:10:35.051Z","step":"issues-fetched","count":0}
+{"timestamp":"2026-12-21T07:10:35.061Z","step":"checkpoint-saved","phase":"triaging","issueCursor":0}
+{"timestamp":"2026-12-21T07:10:35.071Z","step":"checkpoint-saved","phase":"pr-gates","issueCursor":0}
+{"timestamp":"2026-12-21T07:10:35.081Z","step":"checkpoint-saved","phase":"quality-gate","issueCursor":0}
+{"timestamp":"2026-12-21T07:10:35.083Z","step":"main-quality-gate-check-started"}
+{"timestamp":"2026-12-21T07:10:35.295Z","step":"main-quality-gate-checked","status":"NONE"}
+{"timestamp":"2026-12-21T07:10:35.306Z","step":"checkpoint-saved","phase":"reporting","issueCursor":0}
+{"timestamp":"2026-12-21T07:10:35.615Z","step":"summary-failed","error":"Model provider gemini:gemini-2.5-flash failed: 404 [{\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\n    \"status\": \"NOT_FOUND\"\n  }\n}\n]"}
+{"timestamp":"2026-12-21T07:10:35.619Z","step":"handover-written","reportPath":"C:\\Users\\Taansha\\Tirion\\2026-12-19\\create-new-node-js-project-2\\runs\\2026-12-21T06-47-27.163Z\\handover.md"}
+{"timestamp":"2026-12-21T07:10:35.620Z","step":"run-summary","projectKey":"taansha0412_taansha1","qualityGate":"NONE","summary":"(agent summary unavailable: Model provider gemini:gemini-2.5-flash failed: 404 [{\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\n    \"status\": \"NOT_FOUND\"\n  }\n}\n]; the counts and list below are generated deterministically)","results":[]}
+{"timestamp":"2026-12-21T07:10:35.630Z","step":"checkpoint-saved","phase":"complete","issueCursor":0}

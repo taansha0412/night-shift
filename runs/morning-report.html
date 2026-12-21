@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morning report · taansha0412_taansha1</title>
+<style>
+:root{--bg:#f5f2ea;--ink:#1f1d1a;--muted:#6b665c;--rule:#d9d3c4;--ok:#3d6a4b;--warn:#a8741a;--bad:#a8432a;--link:#7a3b1e;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1a17;--ink:#ece7da;--muted:#a09a8c;--rule:#38342d;--ok:#7fb48e;--warn:#d6a24a;--bad:#e0876c;--link:#e0a07a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:56px 24px 72px}
+.kicker{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+h1{font:600 38px/1.15 Georgia,"Iowan Old Style","Palatino Linotype",serif;margin:0 0 6px;letter-spacing:-.01em}
+.when{color:var(--muted);margin:0 0 28px}
+.headline{font:400 22px/1.45 Georgia,"Iowan Old Style",serif;margin:0 0 36px;padding-left:16px;border-left:3px solid var(--link)}
+dl.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin:0 0 44px;border-top:1px solid var(--rule)}
+dl.facts div{padding:14px 12px 14px 0;border-bottom:1px solid var(--rule)}
+dt{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+dd{margin:2px 0 0;font:600 22px/1.2 Georgia,serif;font-variant-numeric:tabular-nums}
+h2{font:600 13px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+section{margin:0 0 44px}
+ul.need{list-style:none;margin:0;padding:0}
+ul.need li{padding:14px 0;border-top:1px solid var(--rule)}
+ul.need li:last-child{border-bottom:1px solid var(--rule)}
+.row{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.status{font-weight:600;font-size:14px}
+.s-ready-to-merge .status,td.s-ready-to-merge,td.s-merged{color:var(--ok)}
+.s-failed .status,td.s-failed{color:var(--bad)}
+.s-human-review .status,td.s-human-review{color:var(--warn)}
+ul.need p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.pr{margin-left:auto;font-size:14px}
+code{font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+a{color:var(--link);text-underline-offset:3px}
+svg{width:100%;height:auto;display:block}
+.axis{stroke:var(--rule);stroke-width:2}
+.m-restart{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 3}
+.m-pr{fill:var(--bg);stroke:var(--link);stroke-width:2}
+.m-ready{fill:var(--ok)}.m-failed{fill:var(--bad)}
+.axis-labels{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.legend{font-size:13px;color:var(--muted);margin:10px 0 0}
+.k{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 6px 0 14px;vertical-align:baseline}
+.k:first-child{margin-left:0}
+.k-pr{border:2px solid var(--link)}.k-ready{background:var(--ok)}.k-failed{background:var(--bad)}.k-restart{width:0;height:12px;border-radius:0;border-left:2px dashed var(--ink);margin-right:8px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font:600 12px/1 system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 8px 10px 0}
+td{padding:10px 8px 10px 0;border-top:1px solid var(--rule);vertical-align:top}
+td.t{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rule{display:block;font-size:12px;color:var(--muted)}
+blockquote{margin:0;padding:0 0 0 16px;border-left:1px solid var(--rule);color:var(--ink)}
+.note{color:var(--muted);font-size:14px}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--rule);padding-top:16px}
+@media (max-width:520px){h1{font-size:30px}.headline{font-size:19px}th:nth-child(4),td:nth-child(4){display:none}}
+</style></head>
+<body><main>
+<p class="kicker">tech-debt-night-crew · taansha0412_taansha1</p>
+<h1>Morning report</h1>
+<p class="when">Mon 21 Dec, 12:17 → Mon 21 Dec, 15:54</p>
+<p class="headline">No eligible issues came up overnight.</p>
+<dl class="facts"><div><dt>Unattended</dt><dd>3 h 37 min</dd></div><div><dt>Runs</dt><dd>5</dd></div><div><dt>Tirion jobs</dt><dd>0</dd></div><div><dt>Restarts survived</dt><dd>1</dd></div><div><dt>Longest silence</dt><dd>2 h 35 min</dd></div><div><dt>Main gate</dt><dd>NONE</dd></div></dl>
+
+<section><h2>The night</h2>
+<svg viewBox="0 0 720 50" role="img" aria-label="Timeline of the night"><line class="axis" x1="12" x2="708" y1="25" y2="25"/><line class="m-restart" x1="86.0" x2="86.0" y1="8" y2="42"><title>Restart survived, Mon 21 Dec, 12:40</title></line></svg>
+<div class="axis-labels"><span>12:17</span><span>15:54</span></div>
+<p class="legend"><span class="k k-restart"></span>Restart survived</p></section>
+
+<section><h2>Handover agent's note</h2><blockquote>**Morning Handover**<br>* **Ready to merge:** 0<br>* **Merged:** 0<br>* **Failed:** 0<br>* **Fix-ready (local mode only):** 0</blockquote></section>
+
+<footer>Built from the run logs in <code>runs/</code>, nothing else. Merging stays with you: a change is only marked ready after SonarQube's pull-request gate passed. Generated Mon 21 Dec, 15:54.</footer>
+</main></body></html>

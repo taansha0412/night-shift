@@ -46,8 +46,12 @@ export async function runNightCrew({ config, runId: requestedRunId, adapters, lo
       await log("checkpoint-saved", { phase, issueCursor: state.issueCursor });
     };
     const ledgerRecord = (issueKey, outcome, detail) => recordLedger(ledgerPath, ledger, issueKey, outcome, detail, now().toISOString());
+    const fileOf = (issue) => {
+      const component = typeof issue.component === "string" ? issue.component : "";
+      return component.startsWith(`${config.projectKey}:`) ? component.slice(config.projectKey.length + 1) : component || undefined;
+    };
     const settle = async (index, issue, result, outcome) => {
-      state.results.push(result);
+      state.results.push({ rule: issue.rule, file: fileOf(issue), line: issue.line, ...result });
       state.issueCursor = index + 1;
       if (outcome) await ledgerRecord(issue.key, outcome, result.reason);
       await checkpoint("triaging");
@@ -184,6 +188,16 @@ export async function runNightCrew({ config, runId: requestedRunId, adapters, lo
       }
       const reportPath = await writeReport(runDir, makeHandover(state, summary));
       await log("handover-written", { reportPath });
+      await log("run-summary", {
+        projectKey: config.projectKey,
+        qualityGate: state.qualityGate?.status ?? "UNKNOWN",
+        summary: typeof summary === "string" ? summary.slice(0, 2000) : undefined,
+        results: state.results.map((item) => ({
+          issueKey: item.issueKey, status: item.status, reason: String(item.reason ?? "").slice(0, 300),
+          rule: item.rule, file: item.file, line: item.line,
+          pr: item.pr ? { number: item.pr.number, url: item.pr.url, branch: item.pr.branch } : undefined
+        }))
+      });
       state.reportPath = reportPath;
       await checkpoint("complete");
     }
