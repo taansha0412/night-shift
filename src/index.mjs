@@ -12,7 +12,7 @@ import { parseAllowedRules } from "./safety.mjs";
 import { runWatch } from "./watch.mjs";
 import { runNightCrew } from "./workflow.mjs";
 
-const PROVIDER_KEYS = { openai: "OPENAI_API_KEY", anthropic: "ANTHROPIC_API_KEY" };
+const PROVIDER_KEYS = { openai: "OPENAI_API_KEY", anthropic: "ANTHROPIC_API_KEY", gemini: "GEMINI_API_KEY", google: "GEMINI_API_KEY" };
 
 function positiveNumber(value, fallback, name) {
   if (value === undefined || value === "") return fallback;
@@ -31,7 +31,7 @@ export function configuration(env = process.env) {
     sonarToken: env.SONARQUBE_TOKEN,
     tirionEnabled: env.TIRION_ENABLED === "true",
     tirionBin: env.TIRION_BIN ?? "tirion",
-    modelName: env.OMEGA_MODEL ?? "openai:gpt-4o-mini",
+    modelName: env.OMEGA_MODEL ?? "gemini:gemini-2.5-flash",
     allowedRules: parseAllowedRules(env.ALLOWED_RULES),
     runsDir: resolve(env.RUNS_DIR ?? "runs"),
     stateDir: resolve(env.STATE_DIR ?? ".omega-state"),
