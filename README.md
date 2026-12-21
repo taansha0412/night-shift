@@ -30,7 +30,7 @@ Statuses: `merged`, `ready-to-merge`, `failed`, `no-change`, `human-review`, `al
 
 - Node.js **22.18+**
 - A SonarQube Cloud project (public repo) and `SONAR_TOKEN` (CI) / optional `SONARQUBE_TOKEN` (private API access)
-- An LLM key for the Omega agents (default `openai:gpt-4o-mini` → `OPENAI_API_KEY`)
+- An LLM key for the Omega agents (default `gemini:gemini-2.5-flash` → `GEMINI_API_KEY`)
 - Tirion CLI on `PATH` when `TIRION_ENABLED=true`
 - For PR-gated mode (default when Tirion is enabled): a **GitHub token** (fine-grained PAT with *Contents* and *Pull requests* read/write on the target repo) as `GITHUB_TOKEN`, and `TIRION_WORKDIR` must be a git clone whose `origin` is that GitHub repo. The PR branch lives in the same repo so the CI scan has its secrets (fork PRs would not).
 
@@ -43,7 +43,7 @@ Statuses: `merged`, `ready-to-merge`, `failed`, `no-change`, `human-review`, `al
 
 ```sh
 npm install
-cp .env.example .env     # set SONARQUBE_PROJECT_KEY, OPENAI_API_KEY, TIRION_WORKDIR, ...
+cp .env.example .env     # set SONARQUBE_PROJECT_KEY, GEMINI_API_KEY, TIRION_WORKDIR, ...
 ```
 
 Configuration is validated up front (project key format, model API key, workspace exists, Tirion binary found when enabled, GitHub token + git remote for PR mode) before any state is touched. Never commit `.env`.
