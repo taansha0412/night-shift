@@ -29,6 +29,7 @@ export function configuration(env = process.env) {
     sonarUrl: (env.SONARQUBE_URL ?? "https://sonarcloud.io").replace(/\/$/, ""),
     projectKey,
     sonarToken: env.SONARQUBE_TOKEN,
+    sonarBranch: env.SONARQUBE_BRANCH || undefined,
     tirionEnabled: env.TIRION_ENABLED === "true",
     tirionBin: env.TIRION_BIN ?? "tirion",
     modelName: env.OMEGA_MODEL ?? "gemini:gemini-2.5-flash",
@@ -82,13 +83,13 @@ function buildAdapters(config, env, deps, agents) {
   const applyViaTirion = config.prGating ? createPrFixAdapter({ config: { ...config, projectKey: config.projectKey }, env, tirion }) : tirion;
   const sonar = { baseUrl: config.sonarUrl, projectKey: config.projectKey, token: config.sonarToken };
   return {
-    fetchIssues: () => (deps.fetchIssues ?? fetchOpenIssues)({ baseUrl: config.sonarUrl, projectKey: config.projectKey, token: config.sonarToken }),
+    fetchIssues: () => (deps.fetchIssues ?? fetchOpenIssues)({ baseUrl: config.sonarUrl, projectKey: config.projectKey, token: config.sonarToken, branch: config.sonarBranch }),
     triage: (issue) => agents.triage(issue),
     applyFix: (issue, options) => {
       if (!config.tirionEnabled) throw new TirionDisabledError();
       return (deps.applyFix ?? applyViaTirion)(issue, options);
     },
-    qualityGate: () => (deps.qualityGate ?? fetchMainQualityGate)({ baseUrl: config.sonarUrl, projectKey: config.projectKey, token: config.sonarToken }),
+    qualityGate: () => (deps.qualityGate ?? fetchMainQualityGate)({ baseUrl: config.sonarUrl, projectKey: config.projectKey, token: config.sonarToken, branch: config.sonarBranch }),
     prGateStatus: (pr) => (deps.prGateStatus ?? fetchPullRequestGate)({ ...sonar, pullRequest: pr.number, headSha: pr.headSha }),
     mergePr: config.autoMerge ? (pr) => (deps.mergePr ?? mergePullRequest)({ repo: pr.repo, token: config.githubToken, number: pr.number, sha: pr.headSha, apiUrl: config.githubApiUrl }) : undefined,
     sleep: deps.sleep,
